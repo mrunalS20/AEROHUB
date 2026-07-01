@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEROHUB - Travel Elevated</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        airport: {
+                            canvas: "#F9EDE1",       /* Soft warm cream background */
+                            card: "#FFFFFF",         /* Pure white container surfaces */
+                            terracotta: "#F7C5AD",   /* Pastel terracotta primary actions */
+                            sand: "#DEB499",         /* Cozy sandy-tan accents & borders */
+                            blush: "#FFCABE",        /* Subtle highlight badge highlights */
+                            peach: "#FCE0D2",        /* Soft progress overlays or tints */
+                            espresso: "#3D302A"      /* Deep luxury dark brown typography */
+                        }
+                    },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    </style>
+</head>
+<body class="bg-airport-canvas text-airport-espresso min-h-screen font-sans flex flex-col justify-between selection:bg-airport-peach overflow-x-hidden">
+
+    <header class="bg-airport-card/90 backdrop-blur-md border-b border-airport-sand/30 sticky top-0 z-40 w-full shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='/'">
+                <span class="text-base font-extrabold tracking-[0.2em] uppercase text-airport-espresso">AEROHUB</span>
+                <span class="w-2 h-2 bg-airport-terracotta rounded-full"></span>
+            </div>
+
+            <div class="flex items-center gap-4 text-xs font-bold uppercase tracking-wider relative">
+                
+                <div class="relative">
+                    <button type="button" onclick="toggleMenu(event, 'dropdown-reg')" class="bg-airport-canvas border border-airport-sand px-4 py-2.5 rounded-xl text-airport-espresso flex items-center gap-1 hover:bg-airport-peach/40 transition-colors">
+                        Register <span>▼</span>
+                    </button>
+                    <div id="dropdown-reg" class="absolute right-0 mt-2 w-52 bg-airport-card border border-airport-sand/40 shadow-xl rounded-2xl p-1.5 hidden z-50">
+                        <button onclick="openModal('modal-reg-passenger')" class="w-full text-left block px-4 py-2 text-[11px] font-bold text-airport-espresso hover:bg-airport-canvas rounded-lg transition-colors">Passenger Registration</button>
+                        <button onclick="openModal('modal-reg-admin')" class="w-full text-left block px-4 py-2 text-[11px] font-bold text-airport-espresso hover:bg-airport-canvas rounded-lg transition-colors">Admin Registration</button>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <button type="button" onclick="toggleMenu(event, 'dropdown-login')" class="bg-airport-espresso text-airport-canvas px-5 py-2.5 rounded-xl flex items-center gap-1 hover:opacity-90 transition-all shadow-sm">
+                        Login <span>▼</span>
+                    </button>
+                    <div id="dropdown-login" class="absolute right-0 mt-2 w-52 bg-airport-card border border-airport-sand/40 shadow-xl rounded-2xl p-1.5 hidden z-50">
+                        <button onclick="openModal('modal-login-passenger')" class="w-full text-left block px-4 py-2 text-[11px] font-bold text-airport-espresso hover:bg-airport-canvas rounded-lg transition-colors">Passenger Gateway</button>
+                        <button onclick="openModal('modal-login-admin')" class="w-full text-left block px-4 py-2 text-[11px] font-bold text-airport-espresso hover:bg-airport-canvas rounded-lg transition-colors">Admin Commander</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-6 py-12 flex-grow space-y-16">
+        
+        <div class="bg-airport-espresso text-white rounded-[3rem] p-12 md:p-16 text-center relative overflow-hidden shadow-xl min-h-[300px] flex flex-col items-center justify-center">
+            <span class="text-[10px] font-bold tracking-[0.3em] uppercase bg-white/10 border border-white/20 px-4 py-1.5 rounded-full text-airport-terracotta mb-4">AeroHub Passenger Experience</span>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight max-w-2xl leading-tight mb-3">Travel Redefined. Seamless From Curb to Gate.</h2>
+            <p class="text-airport-sand text-xs md:text-sm font-medium tracking-wide max-w-md opacity-80">Unlock an integrated smart portal engineered for absolute real-time visibility, automated updates, and intuitive digital control handles.</p>
+        </div>
+
+        <div class="space-y-8">
+            <div class="text-center space-y-2">
+                <span class="text-xs font-bold text-airport-sand uppercase tracking-widest block">Intelligent Ecosystem Core</span>
+                <h3 class="text-2xl font-extrabold tracking-tight md:text-3xl">Your Journey, Fully Synchronized</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-4">🔐</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">Authentication & Profiles</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">Secure credentials setup, personal identity vaults, and quick biometric sync for official or standard passenger tracks.</p>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group lg:col-span-2">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-4">🛰️</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">Real-Time Flight Tracking Core</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">Never miss a beat. Track direct inbound vectors, departure metrics, gate updates, and exact luggage carousel numbers synchronously from a unified radar link channel.</p>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-4">🔔</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">Flight Alerts & Delays</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">Instant pushed notification payloads. Immediate alert coordinates for gate alterations, structural delay warnings, or boarding intervals.</p>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-4">🗺️</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">Airport Navigation</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">Interactive waypoint map routes. Pinpoint optimal walking courses, dining terminals, lounge hubs, and security lane thresholds.</p>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-4">🎫</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">Digital Boarding Pass</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">Paperless travel management. Render encrypted, high-contrast QR tokens natively on screen for quick structural terminal scans.</p>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group lg:col-span-2">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-4">🧳</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">RFID Baggage Tracking Matrix</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">End-to-end baggage piece tracking monitoring. Watch your checked-in items clear off the routing sorting chutes directly into their matching airport luggage carousels.</p>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-4">🤖</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">AI Concierge Assistant</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">Your round-the-clock digital desk companion. Ask our predictive AI chatbot about wait durations, weather variance updates, or gate metrics seamlessly.</p>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between hover:border-airport-sand/60 transition-all group lg:col-span-3">
+                    <div class="w-12 h-12 rounded-2xl bg-airport-canvas flex items-center justify-center text-xl shadow-inner mb-3">📋</div>
+                    <div>
+                        <h4 class="text-base font-extrabold tracking-tight mb-1">Complaint & Feedback Management Pipeline</h4>
+                        <p class="text-xs text-airport-espresso/70 font-medium leading-relaxed">Encountered an operational bottleneck? Push automated logs regarding facility constraints or processing backlogs straight into the Terminal Commander administrative control console instantly for high-priority resolution tracks.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <div id="modal-reg-passenger" class="fixed inset-0 bg-airport-espresso/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-airport-card border border-airport-sand/30 rounded-[2rem] max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeAllModals()" class="absolute right-5 top-5 font-bold text-sm text-airport-sand focus:outline-none">✕</button>
+            <div class="text-center"><h3 class="text-lg font-extrabold">Passenger Registration</h3><p class="text-[10px] text-airport-sand font-bold uppercase">Provision Flight Access Track</p></div>
+            <form onsubmit="event.preventDefault(); const pName = document.getElementById('reg-pname').value; window.location.href='/passenger?name=' + encodeURIComponent(pName);" class="space-y-3 text-xs font-bold">
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Full Legal Name</label><input type="text" id="reg-pname" placeholder="Enter your name" required class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Account ID Handle</label><input type="text" placeholder="rahul302" required class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Create Secure Password</label><input type="password" placeholder="••••••••" required class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <button type="submit" class="w-full bg-airport-espresso text-airport-canvas py-3 rounded-xl uppercase tracking-wider text-[11px] font-bold">Generate Profile Vector</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-reg-admin" class="fixed inset-0 bg-airport-espresso/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-airport-card border border-airport-sand/30 rounded-[2rem] max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeAllModals()" class="absolute right-5 top-5 font-bold text-sm text-airport-sand focus:outline-none">✕</button>
+            <div class="text-center"><h3 class="text-lg font-extrabold">Terminal Controller Registration</h3><p class="text-[10px] text-airport-sand font-bold uppercase">Provision Internal Authority Track</p></div>
+            <form onsubmit="event.preventDefault(); window.location.href='/admin';" class="space-y-3 text-xs font-bold">
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Official Employee Code</label><input type="text" placeholder="EMP-2026-CORE" required class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Admin Security Access Passphrase</label><input type="password" placeholder="••••••••" required class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <button type="submit" class="w-full bg-airport-terracotta text-airport-espresso py-3 rounded-xl uppercase tracking-wider text-[11px] font-bold">Deploy Credentials</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-login-passenger" class="fixed inset-0 bg-airport-espresso/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-airport-card border border-airport-sand/30 rounded-[2rem] max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeAllModals()" class="absolute right-5 top-5 font-bold text-sm text-airport-sand focus:outline-none">✕</button>
+            <div class="text-center"><h3 class="text-lg font-extrabold">Passenger Sign In</h3><p class="text-[10px] text-airport-sand font-bold uppercase">Verify Travel Token Access</p></div>
+            <form onsubmit="event.preventDefault(); const loginName = document.getElementById('login-pname').value; window.location.href='/passenger?name=' + encodeURIComponent(loginName);" class="space-y-3 text-xs font-bold">
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Your Registered Name</label><input type="text" id="login-pname" placeholder="Enter your name" required class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Security Password</label><input type="password" required placeholder="••••••••" class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <button type="submit" class="w-full bg-airport-espresso text-airport-canvas py-3 rounded-xl uppercase tracking-wider text-[11px] font-bold">Request Gateway Authorization</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-login-admin" class="fixed inset-0 bg-airport-espresso/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-airport-card border border-airport-sand/30 rounded-[2rem] max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeAllModals()" class="absolute right-5 top-5 font-bold text-sm text-airport-sand focus:outline-none">✕</button>
+            <div class="text-center"><h3 class="text-lg font-extrabold">Terminal Sign In</h3><p class="text-[10px] text-airport-sand font-bold uppercase">Internal Authorization Secure Link</p></div>
+            <form onsubmit="event.preventDefault(); window.location.href='/admin';" class="space-y-3 text-xs font-bold">
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Admin Username Handle</label><input type="text" placeholder="admin_core" required class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <div class="bg-airport-canvas/30 border border-airport-sand p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand mb-0.5">Admin Password Key</label><input type="password" required placeholder="••••••••" class="w-full bg-transparent border-none p-0 focus:outline-none font-bold text-airport-espresso"></div>
+                <button type="submit" class="w-full bg-airport-terracotta text-airport-espresso py-3 rounded-xl uppercase tracking-wider text-[11px] font-bold">Unlock Command Terminal</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="max-w-7xl w-full mx-auto px-6 py-8 border-t border-airport-sand/20 text-center text-[10px] font-bold text-airport-sand tracking-widest uppercase">
+        © 2026 AEROHUB SMART PORTALS LAYER. ALL SYSTEMS DEPLOYED.
+    </footer>
+
+    <script>
+        function toggleMenu(event, menuId) {
+            event.stopPropagation();
+            const targets = ['dropdown-reg', 'dropdown-login'];
+            targets.forEach(t => {
+                const el = document.getElementById(t);
+                if (t === menuId) {
+                    el.classList.toggle('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        document.addEventListener('click', function() {
+            document.getElementById('dropdown-reg').classList.add('hidden');
+            document.getElementById('dropdown-login').classList.add('hidden');
+        });
+
+        function openModal(modalId) {
+            closeAllModals();
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeAllModals() {
+            const modals = ['modal-reg-passenger', 'modal-reg-admin', 'modal-login-passenger', 'modal-login-admin'];
+            modals.forEach(m => {
+                document.getElementById(m).classList.add('hidden');
+            });
+        }
+    </script>
+</body>
+</html>

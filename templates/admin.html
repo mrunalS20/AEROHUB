@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEROHUB - Terminal Commander Console</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        airport: {
+                            canvas: "#F9EDE1",       /* Warm cream background */
+                            card: "#FFFFFF",         /* Pure white container decks */
+                            terracotta: "#F7C5AD",   /* Terracotta primary actions */
+                            sand: "#DEB499",         /* Sandy-tan highlights and borders */
+                            blush: "#FFCABE",        /* Highlight badge tags */
+                            peach: "#FCE0D2",        /* Progress bar overlays */
+                            espresso: "#3D302A"      /* Deep rich dark brown text */
+                        }
+                    },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #DEB499; border-radius: 99px; }
+    </style>
+</head>
+<body class="bg-airport-canvas text-airport-espresso min-h-screen font-sans flex flex-col md:flex-row overflow-hidden antialiased">
+
+    <aside class="w-full md:w-64 bg-airport-card border-r border-airport-sand/30 flex flex-col justify-between shrink-0 z-20 h-screen">
+        <div>
+            <div class="h-20 px-6 border-b border-airport-canvas flex items-center justify-between">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='/'">
+                    <span class="text-sm font-black tracking-[0.2em] uppercase">AEROHUB</span>
+                    <span class="w-2 h-2 bg-red-600 rounded-full animate-ping"></span>
+                </div>
+                <span class="text-[9px] font-mono font-bold bg-red-50 text-red-700 px-2 py-0.5 rounded uppercase">ADMIN</span>
+            </div>
+
+            <nav class="p-4 space-y-1 text-xs font-bold tracking-wide uppercase max-h-[calc(100vh-160px)] overflow-y-auto custom-scrollbar">
+                <button onclick="navigateAdmin('dashboard')" id="nav-admin-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-airport-espresso text-airport-canvas transition-all text-left">
+                    <span>📊</span> Dashboard
+                </button>
+                <button onclick="navigateAdmin('flights')" id="nav-admin-flights" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>✈️</span> Flight Management
+                </button>
+                <button onclick="navigateAdmin('passengers')" id="nav-admin-passengers" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>👥</span> Passenger Management
+                </button>
+                <button onclick="navigateAdmin('baggage')" id="nav-admin-baggage" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>🧳</span> Baggage Management
+                </button>
+                <button onclick="navigateAdmin('notifications')" id="nav-admin-notifications" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>🔔</span> Notification Management
+                </button>
+                <button onclick="navigateAdmin('complaints')" id="nav-admin-complaints" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>📝</span> Complaint Management
+                </button>
+                <button onclick="navigateAdmin('ai')" id="nav-admin-ai" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all text-amber-800 bg-amber-50/40">
+                    <span>🤖</span> AI Insights & Analytics
+                </button>
+                <button onclick="navigateAdmin('settings')" id="nav-admin-settings" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>👤</span> Profile & Settings
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-airport-canvas">
+            <button onclick="triggerAdminToast('Terminating secure commander session threads...'); setTimeout(() => window.location.href='/', 800);" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-700 bg-red-50 hover:bg-red-100/60 font-bold uppercase tracking-wider text-xs transition-colors">
+                <span>🚪</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="flex-grow flex flex-col overflow-hidden h-screen">
+        
+        <header class="h-20 bg-airport-card border-b border-airport-sand/30 px-6 flex justify-between items-center shrink-0">
+            <div class="text-xs font-bold tracking-wide uppercase text-airport-sand flex items-center gap-1.5 pl-6">
+                <span class="text-airport-espresso">COMMANDER CONSOLE</span> <span>&gt;</span> <span id="admin-breadcrumb-current" class="text-airport-espresso">Dashboard</span>
+            </div>
+            <div class="text-xs font-mono font-bold bg-airport-canvas text-airport-espresso px-3 py-1.5 rounded-xl border border-airport-sand/20 mr-6">
+                ⚡ CSU-MUMBAI-MAIN-NODE // ADANI-AIRPORTS
+            </div>
+        </header>
+
+        <main class="flex-grow overflow-y-auto p-6 custom-scrollbar" id="admin-workspace-deck">
+
+            <div id="admin-pane-dashboard" class="space-y-6 block">
+                <div class="space-y-0.5">
+                    <h2 class="text-xl font-black tracking-tight uppercase">CSMIA Airport Command Center Overview</h2>
+                    <p class="text-[10px] text-airport-sand font-bold uppercase tracking-widest">Real-time Terminal 2 Operational Metrics</p>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 text-xs font-bold uppercase tracking-wider">
+                    <div class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm"><span class="text-airport-sand text-[9px] block mb-1">Total Passengers</span><p class="text-xl font-black font-mono">1,482</p></div>
+                    <div class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm"><span class="text-airport-sand text-[9px] block mb-1">Total Flights</span><p class="text-xl font-black font-mono">48</p></div>
+                    <div class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm"><span class="text-airport-sand text-[9px] block mb-1">Active Flights</span><p class="text-xl font-black font-mono text-emerald-700">32</p></div>
+                    <div class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm"><span class="text-airport-sand text-[9px] block mb-1">Delayed Flights</span><p class="text-xl font-black font-mono text-amber-700">04</p></div>
+                    <div class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm"><span class="text-airport-sand text-[9px] block mb-1">Today's Bookings</span><p class="text-xl font-black font-mono">214</p></div>
+                    <div class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm"><span class="text-airport-sand text-[9px] block mb-1">Pending Complaints</span><p class="text-xl font-black font-mono text-red-700">02</p></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-airport-card border border-airport-sand/30 rounded-3xl p-5 shadow-sm space-y-3">
+                        <h3 class="text-xs font-bold text-airport-sand uppercase tracking-wider border-b pb-2">Live Chronological Event Streams</h3>
+                        <div class="space-y-2 text-[11px] font-semibold">
+                            <div class="p-2.5 bg-airport-canvas/20 rounded-xl flex justify-between"><span>🟢 New passenger registered: mrunal20 via landing token check</span><span class="font-mono text-[9px] text-airport-sand">10:14 AM</span></div>
+                            <div class="p-2.5 bg-airport-canvas/20 rounded-xl flex justify-between"><span>🔄 Flight tracking updated: Real-world lane configuration tracking mapped</span><span class="font-mono text-[9px] text-airport-sand">10:12 AM</span></div>
+                            <div class="p-2.5 bg-airport-canvas/20 rounded-xl flex justify-between"><span>🧳 Baggage sorting status changed: Reference BAG-6E502 marked ARRIVED</span><span class="font-mono text-[9px] text-airport-sand">09:45 AM</span></div>
+                            <div class="p-2.5 bg-airport-canvas/20 rounded-xl flex justify-between"><span>⚠️ Complaint ticket received: Carousel Belt 5 alignment variance lag</span><span class="font-mono text-[9px] text-airport-sand">09:12 AM</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-5 bg-airport-espresso text-airport-canvas rounded-3xl p-5 flex flex-col justify-between shadow-md">
+                        <span class="text-[9px] font-mono tracking-widest text-airport-sand uppercase block">Network Health Framework</span>
+                        <div class="space-y-1.5 text-xs font-bold uppercase tracking-wider py-4">
+                            <div class="flex justify-between"><span>GDS Amadeus Sync</span><span class="text-emerald-400">99.8% Online</span></div>
+                            <div class="flex justify-between"><span>SITA BagJourney Hook</span><span class="text-emerald-400">Connected</span></div>
+                            <div class="flex justify-between"><span>LocusLabs Map Engine</span><span class="text-emerald-400">Active</span></div>
+                        </div>
+                        <p class="text-[9px] opacity-50 uppercase font-mono">System clock: 2026-06-28 // Normal Mode</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-pane-flights" class="space-y-6 hidden">
+                <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-5 shadow-sm space-y-4">
+                    <h3 class="text-xs font-bold text-airport-sand uppercase border-b pb-2">Flexible Flight Management Terminal</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs font-bold">
+                        <input type="text" id="add-flight-id" placeholder="Flight Code (e.g. AI-302)" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none uppercase font-mono">
+                        <input type="text" id="add-flight-airline" placeholder="Airline (e.g. Air India)" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none">
+                        <input type="text" id="add-flight-from" placeholder="From (e.g. BOM)" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none uppercase">
+                        <input type="text" id="add-flight-to" placeholder="To (e.g. DXB)" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none uppercase">
+                        <input type="text" id="add-flight-dep" placeholder="DEP (e.g. 06:15 PM)" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none font-mono">
+                        <input type="text" id="add-flight-arr" placeholder="ARR (e.g. 09:30 PM)" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none font-mono">
+                        <input type="text" id="add-flight-gate" placeholder="Gate Node" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none uppercase">
+                    </div>
+                    <div class="flex justify-between items-center pt-2">
+                        <select id="add-flight-status" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl text-xs font-bold focus:outline-none cursor-pointer">
+                            <option>ON TIME</option>
+                            <option>BOARDING NOW</option>
+                            <option>DELAYED</option>
+                            <option>CANCELLED</option>
+                        </select>
+                        <button onclick="executeAdminAddFlight()" class="bg-airport-espresso text-airport-canvas px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:opacity-90">
+                            Publish New Flight Path Vector
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-4 shadow-sm overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-xs font-bold uppercase tracking-wider border-collapse">
+                        <thead>
+                            <tr class="border-b border-airport-canvas text-airport-sand text-[10px]">
+                                <th class="p-3">Flight</th><th class="p-3">Airline</th><th class="p-3">Sector</th><th class="p-3">Departure</th><th class="p-3">Arrival</th><th class="p-3">Gate</th><th class="p-3">Status</th><th class="p-3 text-right">Actions Matrix</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-airport-canvas/50">
+                            {% if inventory %}
+                                {% for item in inventory %}
+                                <tr class="hover:bg-airport-canvas/20">
+                                    <td class="p-3 font-mono">{{ item.id }}</td>
+                                    <td class="p-3">{{ item.airline }}</td>
+                                    <td class="p-3 text-airport-sand">{{ item.sector }}</td>
+                                    <td class="p-3 font-mono">{{ item.dep }}</td>
+                                    <td class="p-3 font-mono">{{ item.arr }}</td>
+                                    <td class="p-3 font-mono">{{ item.gate }}</td>
+                                    <td class="p-3 {% if item.status == 'DELAYED' %}text-amber-700{% elif item.status == 'CANCELLED' %}text-red-700{% else %}text-emerald-700{% endif %}">{{ item.status }}</td>
+                                    <td class="p-3 text-right space-x-1.5">
+                                        <button onclick="triggerAdminToast('Assigned Gate node synchronized')" class="bg-airport-canvas border border-airport-sand/40 px-2 py-1 rounded text-[10px]">Gate</button>
+                                        <button onclick="triggerAdminToast('Flight registry tracking logs deleted')" class="bg-red-50 text-red-700 px-2 py-1 rounded text-[10px]">Delete</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="p-6 text-center text-airport-sand uppercase tracking-wider text-[11px]">
+                                        📭 No operational inventory segments flagged inside backend. Use provisioning panel parameters above.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-pane-passengers" class="space-y-4 hidden">
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-4 shadow-sm flex gap-3">
+                    <input type="text" placeholder="Search passenger names, emails, passport metrics..." class="flex-grow bg-airport-canvas/30 border border-airport-sand/30 px-4 py-2.5 text-xs font-bold rounded-xl focus:outline-none">
+                    <button onclick="triggerAdminToast('Searching live active traveler clusters...')" class="bg-airport-espresso text-airport-canvas px-5 py-2 rounded-xl text-xs font-bold uppercase">Search</button>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-5 shadow-sm space-y-4 text-xs font-bold">
+                    <h3 class="text-xs font-bold text-airport-sand uppercase border-b pb-2">Active Passenger Directory Manifest</h3>
+                    <div class="divide-y divide-airport-canvas/60">
+                        <div class="py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div class="space-y-1">
+                                <h4 class="text-sm font-black text-airport-espresso">Mrunal Sangshetti</h4>
+                                <p class="text-airport-sand text-[11px]">mrunal@aerohub.in // Mobile: +91 98765 43210</p>
+                                <span class="font-mono text-[10px] opacity-70 block">Passport Ident: IND-BOM-2026-X</span>
+                            </div>
+                            <div class="space-y-1 md:text-right font-mono text-[11px]">
+                                <div><span class="font-sans text-[10px] text-airport-sand uppercase block">Booked Manifests</span>6E-502, AI-804</div>
+                                <div><span class="font-sans text-[10px] text-airport-sand uppercase block">Complaint Log</span>Ticket #001 (Pending)</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="triggerAdminToast('Passenger account state: INACTIVE')" class="bg-airport-canvas px-3 py-2 rounded-xl text-[10px] uppercase shadow-sm">Deactivate</button>
+                                <button onclick="triggerAdminToast('Flushing personal datastore records...')" class="bg-red-50 text-red-700 border border-red-200 px-3 py-2 rounded-xl text-[10px] uppercase font-black shadow-sm">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-pane-baggage" class="space-y-6 hidden">
+                <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-5 shadow-sm space-y-4 text-xs font-bold">
+                    <h3 class="text-xs font-bold text-airport-sand uppercase border-b pb-2">Baggage Route Sorter Desk</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <input type="text" id="bag-search-id" value="BAG-6E502-2026" placeholder="Scan Bag ID Barcode..." class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none">
+                        <input type="text" id="bag-assign-belt" placeholder="Assign Belt Carousel" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none">
+                        <select id="bag-status-toggle" class="bg-airport-canvas/30 border border-airport-sand/40 p-2.5 rounded-xl focus:outline-none cursor-pointer">
+                            <option>Checked In</option>
+                            <option>Loaded</option>
+                            <option>In Transit</option>
+                            <option>Arrived</option>
+                            <option>Ready for Pickup</option>
+                            <option>Delivered</option>
+                        </select>
+                        <button onclick="triggerAdminToast('Updating SITA BagJourney lifecycle coordinate logs...')" class="bg-airport-espresso text-airport-canvas p-2.5 rounded-xl uppercase tracking-wider">Update Baggage State</button>
+                    </div>
+                    <div class="flex gap-2 pt-2 text-[10px] uppercase tracking-wide">
+                        <button onclick="triggerAdminToast('Luggage barcode flagged as: LOST.')" class="bg-red-50 text-red-700 border border-red-200 px-4 py-2 rounded-xl font-bold">Mark Bag Lost</button>
+                        <button onclick="triggerAdminToast('Luggage delivery confirmation hook locked.')" class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-4 py-2 rounded-xl font-bold">Mark Bag Delivered</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-pane-notifications" class="space-y-6 hidden">
+                <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-5 shadow-sm space-y-4 text-xs font-bold">
+                    <h3 class="text-xs font-bold text-airport-sand uppercase border-b pb-2">Global Broadcast System Notifier</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-airport-canvas/20 border border-airport-sand/30 p-3 rounded-xl">
+                            <label class="text-[10px] text-airport-sand uppercase block mb-1">Alert Target Routing Channel</label>
+                            <select id="notif-target" class="w-full bg-transparent border-none focus:outline-none cursor-pointer">
+                                <option>Single Passenger</option>
+                                <option>Flight-wise Broadcast</option>
+                                <option>All Passengers (Terminal General Announcement)</option>
+                            </select>
+                        </div>
+                        <div class="bg-airport-canvas/20 border border-airport-sand/30 p-3 rounded-xl">
+                            <label class="text-[10px] text-airport-sand uppercase block mb-1">Target Filter Scope (ID / Flight Code)</label>
+                            <input type="text" id="notif-scope" value="6E-502" class="w-full bg-transparent border-none focus:outline-none font-mono">
+                        </div>
+                        <div class="bg-airport-canvas/20 border border-airport-sand/30 p-3 rounded-xl">
+                            <label class="text-[10px] text-airport-sand uppercase block mb-1">Preset Notification Type Tokens</label>
+                            <select id="notif-preset" class="w-full bg-transparent border-none focus:outline-none cursor-pointer">
+                                <option>Boarding Reminder</option>
+                                <option>Delay Alert</option>
+                                <option>Gate Change Notice</option>
+                                <option>Emergency Alert Warning</option>
+                                <option>Airport Announcement</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-airport-canvas/20 border border-airport-sand/30 p-3 rounded-xl">
+                        <label class="text-[10px] text-airport-sand uppercase block mb-1">Custom Alert Notification Payload Body Text</label>
+                        <textarea id="notif-body" rows="2" class="w-full bg-transparent border-none focus:outline-none font-medium text-airport-espresso" placeholder="Compile textual notification metrics here to pass downstream..."></textarea>
+                    </div>
+
+                    <button onclick="triggerAdminToast('Push notification payload routed successfully down Firebase Cloud Messaging channels.')" class="bg-airport-espresso text-airport-canvas px-6 py-3 rounded-xl uppercase tracking-widest shadow-md">
+                        Broadcast Security Alert Packet
+                    </button>
+                </div>
+            </div>
+
+            <div id="admin-pane-complaints" class="space-y-4 hidden">
+                <h3 class="text-xs font-bold tracking-wider text-airport-sand uppercase mb-2">Central prioritized Grievance Sheets</h3>
+                
+                <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-4 shadow-sm overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-xs font-bold uppercase tracking-wider border-collapse">
+                        <thead>
+                            <tr class="border-b border-airport-canvas text-airport-sand text-[10px]">
+                                <th class="p-3">Ticket</th><th class="p-3">Passenger</th><th class="p-3">Category</th><th class="p-3">Priority</th><th class="p-3">Status</th><th class="p-3 text-right">Operational Resolve Controls</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-airport-canvas/50" id="admin-complaints-table-body">
+                            {% for ticket in complaints %}
+                            <tr class="hover:bg-airport-canvas/20">
+                                <td class="p-3 font-mono">#{{ ticket.id }}</td>
+                                <td class="p-3">{{ ticket.passenger }}</td>
+                                <td class="p-3">{{ ticket.category }}</td>
+                                <td class="p-3 {% if ticket.priority == 'HIGH' %}text-red-700 font-extrabold{% else %}text-airport-sand{% endif %}">{{ ticket.priority }}</td>
+                                <td class="p-3">
+                                    <span class="px-2 py-0.5 rounded text-[9px] {% if ticket.status == 'RESOLVED' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                        {{ ticket.status }}
+                                    </span>
+                                </td>
+                                <td class="p-3 text-right space-x-1">
+                                    {% if ticket.status != 'RESOLVED' %}
+                                    <input type="text" id="reply-text-{{ ticket.id }}" placeholder="Type reply text..." class="bg-airport-canvas/40 border border-airport-sand/20 px-2 py-1 rounded focus:outline-none text-[10px] font-medium text-airport-espresso">
+                                    <button onclick="executeAdminResolveComplaint('{{ ticket.id }}')" class="bg-airport-espresso text-airport-canvas px-2 py-1 rounded text-[10px] hover:opacity-90">Resolve</button>
+                                    {% else %}
+                                    <span class="text-[10px] text-airport-sand font-mono italic pr-4">Closed: {{ ticket.reply }}</span>
+                                    <button disabled class="bg-airport-canvas border border-airport-sand/40 text-airport-espresso/30 px-2 py-1 rounded text-[10px] cursor-not-allowed">Archived</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-pane-ai" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div class="border-b border-airport-canvas pb-2 flex justify-between items-center"><h3 class="text-xs font-black text-airport-espresso uppercase tracking-wider">🧠 Algorithmic Flight Delay Predictor</h3><span class="text-[9px] font-mono font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded uppercase">XGBoost Engine</span></div>
+                        <p class="text-[11px] font-medium text-airport-sand leading-relaxed">Custom Python statistical classification models running analytics matching incoming weather loops, radar delays, and Mumbai ground check-in density logs context.</p>
+                        <div class="space-y-2 font-mono text-xs">
+                            <div class="p-3 bg-airport-canvas/30 rounded-xl flex justify-between items-center"><span>Flight 6E-502 Variance Path</span><span class="text-emerald-700 font-bold">4.2% Delay Risk (Low)</span></div>
+                            <div class="p-3 bg-airport-canvas/30 rounded-xl flex justify-between items-center"><span>Flight AI-804 Variance Path</span><span class="text-red-700 font-bold">78.5% Delay Risk (High)</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-6 shadow-sm space-y-4">
+                        <div class="border-b border-airport-canvas pb-2 flex justify-between items-center"><h3 class="text-xs font-black text-airport-espresso uppercase tracking-wider">📊 Terminal Crowd Traffic Analysis</h3><span class="text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded uppercase">Live Wi-Fi Logs</span></div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+                            <div class="p-3 bg-airport-canvas/20 rounded-xl"><span class="font-sans text-[9px] text-airport-sand uppercase block">Peak Rush Hour</span>08:00 - 11:00</div>
+                            <div class="p-3 bg-airport-canvas/20 rounded-xl"><span class="font-sans text-[9px] text-airport-sand uppercase block">Terminal 2 West</span>682 Devices</div>
+                            <div class="p-3 bg-airport-canvas/20 rounded-xl"><span class="font-sans text-[9px] text-airport-sand uppercase block">Busiest Day Log</span>Fridays</div>
+                        </div>
+                        <div class="p-3 bg-airport-espresso text-airport-canvas rounded-xl font-mono text-[10px] uppercase flex justify-between"><span>Optimized Security Gate Lines Allocation:</span><span class="text-airport-terracotta">Deploy Gate 3-6</span></div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold text-airport-sand uppercase tracking-wider">Unified Visual Performance Metrics</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                        <div class="bg-airport-card border border-airport-sand/30 p-5 rounded-2xl shadow-sm min-h-[160px] flex flex-col justify-between items-center relative overflow-hidden">
+                            <span class="text-[9px] text-airport-sand font-mono tracking-wider uppercase block">Bar Chart → Daily Flights</span>
+                            <div class="w-full flex items-end justify-center gap-2 h-20 pt-4"><div class="w-4 bg-airport-espresso h-[40%] rounded-t"></div><div class="w-4 bg-airport-espresso h-[75%] rounded-t"></div><div class="w-4 bg-airport-espresso h-[95%] rounded-t"></div><div class="w-4 bg-airport-espresso h-[60%] rounded-t"></div></div>
+                            <p class="text-[10px] font-semibold text-airport-sand">Scheduler Flow Optimized</p>
+                        </div>
+                        <div class="bg-airport-card border border-airport-sand/30 p-5 rounded-2xl shadow-sm min-h-[160px] flex flex-col justify-between items-center relative overflow-hidden">
+                            <span class="text-[9px] text-airport-sand font-mono tracking-wider uppercase block">Pie Chart → Flight Status</span>
+                            <div class="w-16 h-16 rounded-full border-[12px] border-airport-canvas border-t-airport-espresso border-r-airport-terracotta my-2 animate-spin" style="animation-duration: 4s;"></div>
+                            <p class="text-[10px] font-semibold text-airport-sand uppercase">82% On-Time Matrix</p>
+                        </div>
+                        <div class="bg-airport-card border border-airport-sand/30 p-5 rounded-2xl shadow-sm min-h-[160px] flex flex-col justify-between items-center relative overflow-hidden">
+                            <span class="text-[9px] text-airport-sand font-mono tracking-wider uppercase block">Line Chart → Passenger Growth</span>
+                            <div class="w-full h-16 border-b border-l border-airport-sand/40 relative my-2 flex items-center justify-center">
+                                <span class="text-[10px] font-mono font-bold text-airport-sand tracking-tight">↗ Growth Vector Spike</span>
+                            </div>
+                            <p class="text-[10px] font-semibold text-airport-sand">Quarterly Capacity Scale Up</p>
+                        </div>
+                        <div class="bg-airport-card border border-airport-sand/30 p-5 rounded-2xl shadow-sm min-h-[160px] flex flex-col justify-between items-center relative overflow-hidden">
+                            <span class="text-[9px] text-airport-sand font-mono tracking-wider uppercase block">Bar Chart → Complaints / Month</span>
+                            <div class="w-full flex items-end justify-center gap-2 h-20 pt-4"><div class="w-4 bg-red-400 h-[80%] rounded-t"></div><div class="w-4 bg-red-400 h-[55%] rounded-t"></div><div class="w-4 bg-red-400 h-[30%] rounded-t"></div><div class="w-4 bg-emerald-500 h-[10%] rounded-t"></div></div>
+                            <p class="text-[10px] font-semibold text-airport-sand uppercase text-emerald-800">Resolution Speed ↗</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-pane-settings" class="max-w-md mx-auto bg-airport-card border border-airport-sand/30 rounded-[2.5rem] p-6 shadow-sm space-y-6 hidden">
+                <div class="flex items-center gap-4 border-b pb-4">
+                    <div class="w-14 h-14 bg-airport-espresso text-airport-canvas text-base font-black rounded-full flex items-center justify-center">AD</div>
+                    <div><h3 class="text-sm font-black text-airport-espresso uppercase">System Admin Portal Profile</h3><p class="text-[10px] text-airport-sand font-bold uppercase tracking-wider">Access Clearance Level 5</p></div>
+                </div>
+                <div class="space-y-3 text-xs font-bold">
+                    <div class="bg-airport-canvas/30 p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand uppercase mb-0.5">Admin Passphrase Security</label><input type="password" value="********" disabled class="w-full bg-transparent border-none text-airport-espresso focus:outline-none"></div>
+                    <div class="bg-airport-canvas/30 p-2.5 rounded-xl"><label class="block text-[9px] text-airport-sand uppercase mb-0.5">Active Theme Selection</label><select class="w-full bg-transparent border-none focus:outline-none cursor-pointer"><option>Enterprise Aero Dark Theme (Default Dark)</option><option>Terminal High-Contrast Minimal Light</option></select></div>
+                    <button onclick="triggerAdminToast('System parameters sync locked successfully.')" class="w-full bg-airport-espresso text-airport-canvas py-2.5 rounded-xl uppercase tracking-wider">Save System Parameter Toggles</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="admin-system-toast" class="fixed bottom-5 right-5 bg-airport-espresso text-airport-canvas border border-airport-sand/40 text-xs font-bold tracking-wide uppercase px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-0 transform translate-y-10 pointer-events-none z-50">
+        Admin Console Hook Stream Logged.
+    </div>
+
+    <script>
+        function navigateAdmin(activeAdminPaneId) {
+            const adminPanesList = ['dashboard', 'flights', 'passengers', 'baggage', 'notifications', 'complaints', 'ai', 'settings'];
+            
+            adminPanesList.forEach(p => {
+                const paneEl = document.getElementById(`admin-pane-${p}`);
+                const sidebarBtn = document.getElementById(`nav-admin-${p}`);
+                
+                if (paneEl && sidebarBtn) {
+                    if (p === activeAdminPaneId) {
+                        paneEl.classList.remove('hidden');
+                        paneEl.classList.add('block');
+                        sidebarBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-airport-espresso text-airport-canvas transition-all text-left shadow-sm";
+                    } else {
+                        paneEl.classList.remove('block');
+                        paneEl.classList.add('hidden');
+                        sidebarBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all";
+                    }
+                }
+            });
+
+            document.getElementById('admin-breadcrumb-current').innerText = activeAdminPaneId.charAt(0).toUpperCase() + activeAdminPaneId.slice(1);
+        }
+
+        function triggerAdminToast(feedbackMsg) {
+            const toastEl = document.getElementById('admin-system-toast');
+            toastEl.innerText = feedbackMsg;
+            toastEl.className = "fixed bottom-5 right-5 bg-airport-espresso text-airport-canvas border border-airport-sand/40 text-xs font-bold tracking-wide uppercase px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-100 transform translate-y-0 z-50";
+            
+            setTimeout(() => {
+                toastEl.className = "fixed bottom-5 right-5 bg-airport-espresso text-airport-canvas border border-airport-sand/40 text-xs font-bold tracking-wide uppercase px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-0 transform translate-y-10 pointer-events-none z-50";
+            }, 2500);
+        }
+
+        async function executeAdminAddFlight() {
+            const fId = document.getElementById('add-flight-id').value.trim();
+            const airline = document.getElementById('add-flight-airline').value.trim();
+            const fromC = document.getElementById('add-flight-from').value.trim();
+            const toC = document.getElementById('add-flight-to').value.trim();
+            const dep = document.getElementById('add-flight-dep').value.trim();
+            const arr = document.getElementById('add-flight-arr').value.trim();
+            const gate = document.getElementById('add-flight-gate').value.trim();
+            const status = document.getElementById('add-flight-status').value;
+
+            if(!fId || !airline || !fromC || !toC) {
+                alert("Please specify Flight Code, Airline Carrier, and Node Codes!");
+                return;
+            }
+
+            triggerAdminToast("Publishing custom flight path vector variables down server registries...");
+
+            const response = await fetch('/api/add_flight', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: fId, airline: airline, from_code: fromC, to_code: toC, dep: dep, arr: arr, gate: gate, status: status })
+            });
+            
+            const res = await response.json();
+            if(res.status === "success") {
+                triggerAdminToast(res.message);
+                setTimeout(() => { window.location.reload(); }, 1200);
+            }
+        }
+
+        async function executeAdminResolveComplaint(ticketIdStr) {
+            const replyInput = document.getElementById(`reply-text-${ticketIdStr}`);
+            const messagePayload = replyInput ? replyInput.value.trim() : "";
+            
+            triggerAdminToast(`Pushing resolution handshake for Ticket #${ticketIdStr}...`);
+
+            const response = await fetch('/api/resolve_complaint', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ticket_id: ticketIdStr, reply: messagePayload })
+            });
+            
+            const result = await response.json();
+            if (result.status === "success") {
+                triggerAdminToast(result.message);
+                setTimeout(() => { window.location.reload(); }, 1200);
+            } else {
+                alert("Operation error: " + result.message);
+            }
+        }
+    </script>
+</body>
+</html>

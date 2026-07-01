@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEROHUB - Passenger Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        airport: {
+                            canvas: "#F9EDE1",       /* Soft warm cream background Swatch */
+                            card: "#FFFFFF",         /* Pure white container surfaces */
+                            terracotta: "#F7C5AD",   /* Pastel terracotta primary buttons */
+                            sand: "#DEB499",         /* Cozy sandy-tan accents & borders */
+                            blush: "#FFCABE",        /* Subtle highlight badge highlights */
+                            peach: "#FCE0D2",        /* Soft progress overlays or tints */
+                            espresso: "#3D302A"      /* Deep luxury dark brown typography */
+                        }
+                    },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #DEB499; border-radius: 99px; }
+    </style>
+</head>
+<body class="bg-airport-canvas text-airport-espresso min-h-screen font-sans flex flex-col md:flex-row overflow-hidden antialiased">
+
+    <aside class="w-full md:w-64 bg-airport-card border-r border-airport-sand/30 flex flex-col justify-between shrink-0 z-20 h-screen">
+        <div>
+            <div class="h-20 px-6 border-b border-airport-canvas flex items-center justify-between">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='/'">
+                    <span class="text-sm font-black tracking-[0.2em] uppercase">AEROHUB</span>
+                    <span class="w-2 h-2 bg-airport-terracotta rounded-full animate-pulse"></span>
+                </div>
+                <span class="text-[9px] font-mono font-bold bg-airport-canvas px-2 py-0.5 rounded text-airport-sand uppercase">PORTAL</span>
+            </div>
+
+            <nav class="p-4 space-y-1 text-xs font-bold tracking-wide uppercase max-h-[calc(100vh-160px)] overflow-y-auto custom-scrollbar">
+                <button onclick="navigateTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-airport-espresso text-airport-canvas transition-all text-left">
+                    <span>🏠</span> Dashboard
+                </button>
+                <button onclick="navigateTab('bookflight')" id="nav-bookflight" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>🎫</span> Book a Flight
+                </button>
+                <button onclick="navigateTab('flights')" id="nav-flights" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>✈️</span> My Flights
+                </button>
+                <button onclick="navigateTab('tracking')" id="nav-tracking" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>📡</span> Flight Tracking
+                </button>
+                <button onclick="navigateTab('boarding')" id="nav-boarding" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>🎫</span> Boarding Pass
+                </button>
+                <button onclick="navigateTab('baggage')" id="nav-baggage" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>🧳</span> Baggage Tracking
+                </button>
+                <button onclick="navigateTab('navigation')" id="nav-navigation" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>🗺️</span> Airport Navigation
+                </button>
+                <button onclick="navigateTab('notifications')" id="nav-notifications" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all relative">
+                    <span>🔔</span> Notifications
+                    <span id="unread-count" class="absolute right-4 top-3.5 w-4 h-4 bg-red-500 text-white rounded-full text-[8px] flex items-center justify-center font-black">{% if active_flight %}4{% else %}0{% endif %}</span>
+                </button>
+                <button onclick="navigateTab('ai')" id="nav-ai" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>🤖</span> AI Assistant
+                </button>
+                <button onclick="navigateTab('complaints')" id="nav-complaints" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>📝</span> Complaints & Feedback
+                </button>
+                <button onclick="navigateTab('profile')" id="nav-profile" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all">
+                    <span>👤</span> My Profile
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-airport-canvas">
+            <button onclick="triggerToast('Logging out secure session threads...'); setTimeout(() => window.location.href='/', 800);" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-700 bg-red-50 hover:bg-red-100/60 font-bold uppercase tracking-wider text-xs transition-colors">
+                <span>🚪</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="flex-grow flex flex-col overflow-hidden h-screen">
+        
+        <header class="h-20 bg-airport-card border-b border-airport-sand/30 EMpx-6 flex justify-between items-center shrink-0">
+            <div class="text-xs font-bold tracking-wide uppercase text-airport-sand flex items-center gap-1.5 pl-6">
+                <span class="text-airport-espresso">AEROHUB</span> <span>&gt;</span> <span id="breadcrumb-current" class="text-airport-espresso">Dashboard</span>
+            </div>
+            <div class="text-xs font-bold uppercase text-airport-espresso bg-airport-canvas/40 px-3 py-1.5 rounded-xl border border-airport-sand/20 mr-6">
+                👤 Welcome, {{ passenger.name }}
+            </div>
+        </header>
+
+        <main class="flex-grow overflow-y-auto p-6 custom-scrollbar" id="workspace-view-deck">
+
+            <div id="pane-dashboard" class="space-y-6 block">
+                <h2 class="text-xl font-extrabold tracking-tight">Hello, {{ passenger.name }} 👋</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-6 shadow-sm relative overflow-hidden lg:col-span-2">
+                        <div class="absolute right-0 top-0 w-24 h-24 bg-airport-terracotta/10 rounded-full blur-2xl"></div>
+                        <div class="flex justify-between items-center border-b border-airport-canvas pb-2 mb-4">
+                            <span class="text-[10px] font-bold tracking-widest text-airport-sand uppercase">Upcoming Flight Card</span>
+                            <span class="bg-airport-blush text-airport-espresso font-mono text-[9px] font-bold px-2.5 py-0.5 rounded-full">
+                                {% if active_flight %}{{ active_flight.status }}{% else %}NO ACTIVE TRIP{% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if active_flight %}
+                        <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-xs font-bold font-mono">
+                            <div><span class="text-[9px] text-airport-sand uppercase font-sans block">Flight</span>{{ active_flight.id }}</div>
+                            <div><span class="text-[9px] text-airport-sand uppercase font-sans block">Gate Node</span>{{ active_flight.gate }}</div>
+                            <div><span class="text-[9px] text-airport-sand uppercase font-sans block">From</span>BOM</div>
+                            <div><span class="text-[9px] text-airport-sand uppercase font-sans block">To</span>{{ active_flight.sector.split(' → ')[1] }}</div>
+                            <div><span class="text-[9px] text-airport-sand uppercase font-sans block">Schedule Date</span>28 Jun 2026</div>
+                            <div><span class="text-[9px] text-airport-sand uppercase font-sans block">Departure Time</span>{{ active_flight.dep }}</div>
+                        </div>
+                        {% else %}
+                        <div class="text-xs text-airport-sand font-bold uppercase py-6 text-center border border-dashed border-airport-sand/40 rounded-xl bg-airport-canvas/10">
+                            📭 No upcoming trips scheduled. Visit the "Book a Flight" portal to register routes dynamically.
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="bg-airport-espresso text-airport-canvas rounded-3xl p-6 shadow-sm flex flex-col justify-between text-center">
+                        <span class="text-[9px] font-mono tracking-widest text-airport-sand uppercase font-bold block">Countdown to Departure</span>
+                        <div class="text-3xl font-black text-white font-mono tracking-tight my-4">
+                            {% if active_flight %}02h : 14m{% else %}--h : --m{% endif %}
+                        </div>
+                        <p class="text-[9px] opacity-60 font-semibold uppercase">Gate status synchronized</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold text-airport-sand uppercase tracking-wider">Quick Actions Matrix</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-bold uppercase tracking-wider text-center">
+                        <button onclick="navigateTab('bookflight')" class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm hover:border-airport-sand transition-all">🛫 Book Flight</button>
+                        <button onclick="navigateTab('boarding')" class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm hover:border-airport-sand transition-all">🎫 Boarding Pass</button>
+                        <button onclick="navigateTab('baggage')" class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm hover:border-airport-sand transition-all">🧳 Track Baggage</button>
+                        <button onclick="navigateTab('ai')" class="bg-airport-card border border-airport-sand/30 p-4 rounded-2xl shadow-sm hover:border-airport-sand transition-all">🤖 Ask AI</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-bookflight" class="space-y-6 hidden">
+                <div class="bg-airport-card border border-airport-sand/30 rounded-3xl p-6 shadow-sm space-y-4">
+                    <h3 class="text-sm font-extrabold tracking-wider uppercase text-airport-sand border-b pb-2">Search & Book Flight Inventory</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-bold">
+                        <div class="bg-airport-canvas/30 border border-airport-sand/40 p-3 rounded-xl">
+                            <label class="text-airport-sand uppercase block mb-1">Origin (From)</label>
+                            <input type="text" id="book-origin" value="BOM" class="w-full bg-transparent border-none text-sm font-bold focus:outline-none text-airport-espresso uppercase">
+                        </div>
+                        <div class="bg-airport-canvas/30 border border-airport-sand/40 p-3 rounded-xl">
+                            <label class="text-airport-sand uppercase block mb-1">Destination (To)</label>
+                            <input type="text" id="book-dest" value="DEL" class="w-full bg-transparent border-none text-sm font-bold focus:outline-none text-airport-espresso uppercase">
+                        </div>
+                        <div class="bg-airport-canvas/30 border border-airport-sand/40 p-3 rounded-xl">
+                            <label class="text-airport-sand uppercase block mb-1">Travel Date</label>
+                            <input type="date" value="2026-06-28" class="w-full bg-transparent border-none text-xs focus:outline-none text-airport-espresso cursor-pointer">
+                        </div>
+                        <div class="bg-airport-canvas/30 border border-airport-sand/40 p-3 rounded-xl">
+                            <label class="text-airport-sand uppercase block mb-1">Fare Category Profile</label>
+                            <select class="w-full bg-transparent border-none text-xs focus:outline-none text-airport-espresso cursor-pointer">
+                                <option>Normal Passenger Fare</option>
+                                <option>Govt Employee / LTC Fare</option>
+                                <option>Defence Discount Fare</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="triggerToast('Querying GDS Amadeus database matrix streams... Pricing cards rendered below.')" class="w-full bg-airport-espresso text-airport-canvas text-xs uppercase tracking-widest py-3.5 rounded-xl font-bold hover:opacity-90 shadow-md">
+                        Search Live Airline Availability Matrix
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold text-airport-sand uppercase tracking-wider">Available Inventory Deals</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% if inventory %}
+                            {% for item in inventory %}
+                            <div class="bg-airport-card border border-airport-sand/20 rounded-2xl p-5 shadow-sm flex flex-col justify-between min-h-[140px]">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm">{{ item.airline }} ({{ item.id }})</span>
+                                    <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">₹5,800</span>
+                                </div>
+                                <p class="text-xs text-airport-sand font-medium">{{ item.sector }} | DEP: {{ item.dep }} → ARR: {{ item.arr }} | Terminal: {{ item.terminal }}</p>
+                                <button onclick="executeLiveBooking('{{ item.id }}')" class="w-full bg-airport-terracotta text-airport-espresso font-bold text-[11px] py-2 rounded-xl uppercase tracking-wider shadow-sm hover:opacity-90">Secure Native Booking</button>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-span-2 text-center py-8 text-xs text-airport-sand uppercase font-bold tracking-wider border border-dashed border-airport-sand/40 rounded-xl bg-airport-canvas/10">
+                                📭 GDS database warehouse empty. Administrative provisioning required.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-flights" class="space-y-3 class-flights-box hidden">
+                <h3 class="text-xs font-bold tracking-wider text-airport-sand uppercase mb-4">Your Booked Flight Summaries</h3>
+                
+                <div id="empty-flights-state" class="text-center py-8 text-xs font-bold text-airport-sand uppercase tracking-wider {% if flights %} hidden {% endif %} border border-dashed border-airport-sand/40 rounded-xl bg-airport-canvas/10">
+                    📭 No active bookings found. Visit the "Book a Flight" portal module to purchase tickets.
+                </div>
+
+                <div class="space-y-3">
+                    {% for flight in flights %}
+                    <div class="bg-airport-card border border-airport-sand/20 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs font-bold">
+                        <div>
+                            <span class="text-[10px] text-airport-sand font-mono block">{{ flight.id }} | {{ flight.airline }}</span>
+                            <h4 class="text-base font-black text-airport-espresso">{{ flight.sector }}</h4>
+                        </div>
+                        <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+                            <div class="sm:text-right">
+                                <span class="px-2.5 py-0.5 text-[9px] font-bold bg-airport-peach rounded text-airport-espresso">{{ flight.status }}</span>
+                                <p class="text-[11px] text-airport-sand mt-1">DEP: {{ flight.dep }}</p>
+                            </div>
+                            <button onclick="executeLiveCancellation('{{ flight.id }}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-xl text-[10px] uppercase tracking-wider transition-colors shadow-sm font-black">
+                                Cancel Trip
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div id="pane-tracking" class="space-y-4 hidden">
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-4 shadow-sm flex gap-2">
+                    <input type="text" id="flight-num-search" value="{% if active_flight %}{{ active_flight.id }}{% else %}Search Flight Code...{% endif %}" class="flex-grow bg-airport-canvas/30 border border-airport-sand/30 rounded-xl px-4 py-2 text-xs focus:outline-none font-bold text-airport-espresso uppercase">
+                    <button onclick="triggerToast('Querying radar stream logs...')" class="bg-airport-espresso text-airport-canvas px-4 py-2 rounded-xl text-xs font-bold uppercase">Search</button>
+                </div>
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-5 space-y-4 text-xs font-bold">
+                    {% if active_flight %}
+                    <div class="flex justify-between border-b pb-2"><span>Live Radar Flight Status</span><span class="text-emerald-700 font-mono font-bold">{{ active_flight.status }}</span></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 font-mono">
+                        <div><span class="font-sans text-[10px] block text-airport-sand">Flight Code</span>{{ active_flight.id }}</div>
+                        <div><span class="font-sans text-[10px] block text-airport-sand">Airlines</span>{{ active_flight.airline }}</div>
+                        <div><span class="font-sans text-[10px] block text-airport-sand">Departure</span>{{ active_flight.dep }}</div>
+                        <div><span class="font-sans text-[10px] block text-airport-sand">Arrival</span>{{ active_flight.arr }}</div>
+                        <div><span class="font-sans text-[10px] block text-airport-sand">Terminal Architecture</span>{{ active_flight.terminal }}</div>
+                        <div><span class="font-sans text-[10px] block text-airport-sand">Gate Node</span>{{ active_flight.gate }}</div>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-airport-sand uppercase text-[10px] py-6 border border-dashed border-airport-sand/40 rounded-xl bg-airport-canvas/10 tracking-wider">
+                        🔍 Radar tracker down. Complete a flight registration to capture live tracking matrices.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="pane-boarding" class="max-w-xs mx-auto bg-airport-card border border-airport-sand/40 rounded-3xl shadow-xl overflow-hidden hidden">
+                <div class="bg-airport-espresso p-4 text-airport-canvas text-xs font-bold tracking-widest text-center">BOARDING PASS</div>
+                
+                {% if active_flight %}
+                <div class="p-5 space-y-4 text-xs font-bold font-mono">
+                    <div><span class="font-sans text-[9px] text-airport-sand block">Passenger Name</span>{{ passenger.name }}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><span class="font-sans text-[9px] text-airport-sand block">Airline Carrier</span>{{ active_flight.airline }}</div>
+                        <div><span class="font-sans text-[9px] text-airport-sand block">Flight Ident</span>{{ active_flight.id }}</div>
+                        <div><span class="font-sans text-[9px] text-airport-sand block">Seat Allocation</span>{{ active_flight.seat }}</div>
+                        <div><span class="font-sans text-[9px] text-airport-sand block">Gate Assign</span>{{ active_flight.gate }}</div>
+                        <div class="col-span-2"><span class="font-sans text-[9px] text-airport-sand block">Departure Schedule</span>{{ active_flight.dep }}</div>
+                    </div>
+                    <div class="border-t border-dashed pt-4 flex flex-col items-center">
+                        <div class="w-full h-10 bg-airport-espresso rounded-xl p-2 flex items-center justify-between gap-0.5 shadow-inner">
+                            <div class="w-1 bg-white h-full"></div><div class="w-2 bg-white h-full"></div><div class="w-0.5 bg-white h-full"></div><div class="w-3 bg-white h-full"></div><div class="w-1 bg-white h-full"></div><div class="w-2 bg-white h-full"></div><div class="w-3 bg-white h-full"></div><div class="w-1 bg-white h-full"></div>
+                        </div>
+                        <button onclick="triggerToast('Downloading digital pass asset PDF...')" class="w-full bg-airport-terracotta text-airport-espresso text-[10px] py-2 rounded-xl mt-4 uppercase tracking-wider font-sans font-bold shadow-sm">Print/Download</button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-8 text-center text-xs font-bold text-airport-sand uppercase tracking-wider bg-airport-canvas/10 border border-dashed border-airport-sand/40 rounded-3xl m-4">
+                    🎫 Pass metrics restricted. Go to the booking module to populate boarding tokens dynamically.
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="pane-baggage" class="space-y-4 hidden">
+                {% if active_flight %}
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-5 text-xs font-bold space-y-2">
+                    <div class="flex justify-between"><span>Search Bag ID</span><span class="font-mono text-airport-espresso">BAG-{{ active_flight.id }}-2026</span></div>
+                    <div class="flex justify-between"><span>Assign Carousel Belt</span><span class="font-mono text-emerald-700">BELT #02 (Mumbai T2)</span></div>
+                    <div class="flex justify-between"><span>Pickup Location</span><span>Zone B International Arrival Hall</span></div>
+                </div>
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-5 text-xs font-bold space-y-3">
+                    <h4 class="text-[10px] uppercase text-airport-sand tracking-wider">Live RFID BagJourney Lifecycle Tracker</h4>
+                    <div class="space-y-2 font-semibold">
+                        <div class="flex items-center gap-2 p-2 bg-emerald-50 text-emerald-800 rounded-xl">✓ Checked In (BOM Counter)</div>
+                        <div class="flex items-center gap-2 p-2 bg-emerald-50 text-emerald-800 rounded-xl">✓ Loaded Onto Aircraft Tail Compartment</div>
+                        <div class="flex items-center gap-2 p-2 bg-airport-canvas/40 border border-airport-sand/40 rounded-xl text-airport-espresso">✓ In Transit (En Route Flight Track Vector)</div>
+                        <div class="flex items-center gap-2 p-2 bg-airport-canvas/10 border border-dashed border-airport-sand text-airport-sand rounded-xl">○ Arrived Hub Port Terminal</div>
+                        <div class="flex items-center gap-2 p-2 bg-airport-canvas/10 border border-dashed border-airport-sand text-airport-sand rounded-xl">○ Ready for Pickup / Delivered</div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-8 text-center text-xs font-bold text-airport-sand uppercase tracking-wider bg-airport-canvas/10 border border-dashed border-airport-sand/40 rounded-3xl">
+                    🧳 Baggage telemetry restricted. Secure a real ticket loop to trace luggage lifecycle barcodes.
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="pane-navigation" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" id="nav-search-gate" onkeyup="filterNavFacilities()" placeholder="Search Gates (e.g., A12)..." class="bg-airport-card border border-airport-sand/30 p-3 rounded-xl text-xs focus:outline-none font-bold text-airport-espresso">
+                    <input type="text" id="nav-search-rest" onkeyup="filterNavFacilities()" placeholder="Search Restaurants (e.g., Coffee)..." class="bg-airport-card border border-airport-sand/30 p-3 rounded-xl text-xs focus:outline-none font-bold text-airport-espresso">
+                    <input type="text" id="nav-search-fac" onkeyup="filterNavFacilities()" placeholder="Search Facilities (e.g., Washroom)..." class="bg-airport-card border border-airport-sand/30 p-3 rounded-xl text-xs focus:outline-none font-bold text-airport-espresso">
+                </div>
+
+                <div class="bg-airport-espresso text-airport-canvas rounded-[2rem] p-8 text-center min-h-[140px] flex flex-col justify-center items-center relative overflow-hidden border border-airport-sand/30 shadow-inner">
+                    <div class="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#DEB499_1px,transparent_1px),linear-gradient(to_bottom,#DEB499_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+                    <span class="text-[10px] font-mono tracking-widest text-airport-sand uppercase block mb-1">CSMIA MUMBAI TERMINAL 2 WAYPOINT ENGINE</span>
+                    <div class="text-base font-bold tracking-tight text-white">CNG Course Mapping: {% if active_flight %}Active to Gate {{ active_flight.gate }}{% else %}Terminal 2 General Layout Mode{% endif %}</div>
+                </div>
+
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-5 shadow-sm space-y-3">
+                    <h4 class="text-xs font-bold text-airport-sand uppercase">LocusLabs Point of Interest (POI) Layouts</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-semibold" id="facility-nav-list">
+                        <div class="p-3 bg-airport-canvas/30 rounded-xl border border-airport-sand/20 {% if active_flight and active_flight.gate == 'A12' %} border-airport-espresso bg-airport-peach/40 {% endif %}" data-name="gate a12 node terminal">🚪 Gate A12 Terminal Node</div>
+                        <div class="p-3 bg-airport-canvas/30 rounded-xl border border-airport-sand/20 {% if active_flight and active_flight.gate == 'B02' %} border-airport-espresso bg-airport-peach/40 {% endif %}" data-name="gate b02 node terminal">🚪 Gate B02 Terminal Node</div>
+                        <div class="p-3 bg-airport-canvas/30 rounded-xl border border-airport-sand/20" data-name="coffee shop cafe lounge starbucks dining">☕ Premium Coffee Shop Lounge</div>
+                        <div class="p-3 bg-airport-canvas/30 rounded-xl border border-airport-sand/20" data-name="washrooms toilet rest rest room"> 🚻 Terminal Restrooms</div>
+                        <div class="p-3 bg-airport-canvas/30 rounded-xl border border-airport-sand/20" data-name="atm bank money cash axis hdfc">🏪 Currency ATM Node</div>
+                        <div class="p-3 bg-airport-canvas/30 rounded-xl border border-airport-sand/20" data-name="medical clinic emergency first aid aid room">🏥 24/7 First Aid Center</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-notifications" class="space-y-4 hidden">
+                <h3 class="text-sm font-bold tracking-wider text-airport-sand uppercase border-b border-airport-canvas pb-2 mb-4">Centralized Alert History Pipeline</h3>
+                <div class="space-y-3" id="alerts-pipeline-box">
+                    {% if active_flight %}
+                    <div class="bg-airport-card border-l-4 border-airport-espresso p-4 rounded-r-2xl shadow-sm text-xs font-medium">
+                        <div class="flex justify-between font-bold mb-1"><span>🔔 Boarding Reminder (Flight-wise Broadcast)</span><span class="text-[10px] opacity-50">Just Now</span></div>
+                        <p class="opacity-80 font-semibold">Security lines processing active. Ticket holder {{ passenger.name }} prepare to assemble at Gate {{ active_flight.gate }}.</p>
+                    </div>
+                    <div class="bg-airport-card border-l-4 border-airport-terracotta p-4 rounded-r-2xl shadow-sm text-xs font-medium"><div class="flex justify-between font-bold mb-1"><span>🔄 Gate Change Sync Notification</span><span class="text-[10px] opacity-50">15m Ago</span></div><p class="opacity-80 font-semibold">Attention: Your flight {{ active_flight.id }} radar allocation track routed to Terminal floor layer {{ active_flight.terminal }}, Gate {{ active_flight.gate }}.</p></div>
+                    <div class="bg-airport-card border-l-4 border-amber-600 p-4 rounded-r-2xl shadow-sm text-xs font-medium"><div class="flex justify-between font-bold mb-1"><span>⚠️ Delay Update Bulletin</span><span class="text-[10px] opacity-50">1h Ago</span></div><p class="opacity-80 font-semibold">BOM status metric reports system-wide clearance. Weather tracks indicate zero structural vector delays.</p></div>
+                    {% else %}
+                    <div class="text-center py-6 text-xs text-airport-sand font-bold uppercase tracking-wider bg-airport-card border border-airport-sand/20 rounded-2xl">
+                        📢 Alert stream pipeline unlinked. Finalize a booking order configuration to establish push hooks.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="pane-ai" class="bg-airport-card border border-airport-sand/30 rounded-3xl p-5 shadow-sm flex flex-col justify-between min-h-[400px] hidden">
+                <div>
+                    <div class="border-b border-airport-canvas pb-3 mb-4 flex justify-between items-center"><h3 class="text-sm font-bold uppercase tracking-wider text-airport-sand">🤖 Automated Terminal Assistant</h3><span class="text-[9px] font-mono bg-airport-canvas px-2 py-0.5 rounded text-airport-sand font-bold">ONLINE</span></div>
+                    <div class="flex flex-wrap gap-2 mb-4 text-[10px] font-bold uppercase tracking-wider">
+                        <button onclick="injectPromptQuery('Where is Gate A12?')" class="px-3 py-1.5 bg-airport-canvas hover:bg-airport-sand/30 rounded-full transition-colors">Where is Gate A12?</button>
+                        {% if active_flight %}
+                        <button onclick="injectPromptQuery('Track Flight {{ active_flight.id }}')" class="px-3 py-1.5 bg-airport-canvas hover:bg-airport-sand/30 rounded-full transition-colors">Track Flight {{ active_flight.id }}</button>
+                        {% endif %}
+                        <button onclick="injectPromptQuery('Where is baggage claim?')" class="px-3 py-1.5 bg-airport-canvas hover:bg-airport-sand/30 rounded-full transition-colors">Where is baggage claim?</button>
+                        <button onclick="injectPromptQuery('Nearest coffee shop?')" class="px-3 py-1.5 bg-airport-canvas hover:bg-airport-sand/30 rounded-full transition-colors">Nearest coffee shop?</button>
+                    </div>
+                    <div id="portal-chat-stream" class="space-y-2 text-xs font-bold max-h-[160px] overflow-y-auto pr-2 custom-scrollbar">
+                        <div class="bg-airport-canvas/40 p-2.5 rounded-xl max-w-[85%]">AeroHub Desk online. How can I assist you with flight metrics or luggage claims?</div>
+                    </div>
+                </div>
+                <div class="flex gap-2 border-t pt-3 mt-4">
+                    <input type="text" id="portal-chat-input" placeholder="Type prompt question loop..." class="flex-grow bg-airport-canvas/40 border border-airport-sand/30 rounded-xl px-4 text-xs focus:outline-none font-bold text-airport-espresso">
+                    <button type="button" onclick="executeAssistantQuery()" class="bg-airport-terracotta text-airport-espresso px-5 py-2.5 text-xs font-bold rounded-xl uppercase tracking-wider">Send</button>
+                </div>
+            </div>
+
+            <div id="pane-complaints" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-5 space-y-3 text-xs font-bold">
+                    <h4 class="text-[10px] text-airport-sand uppercase border-b pb-1">Registry Ticket Form</h4>
+                    <input type="text" id="comp-category" placeholder="Category (e.g. Baggage Handling)" class="w-full bg-airport-canvas/30 border border-airport-sand/30 p-2.5 rounded-xl focus:outline-none text-airport-espresso">
+                    <textarea id="comp-desc" placeholder="Description details..." rows="2" class="w-full bg-airport-canvas/30 border border-airport-sand/30 p-2.5 rounded-xl focus:outline-none font-medium text-airport-espresso"></textarea>
+                    <button onclick="triggerToast('Complaint registered. Status track: PENDING.')" class="bg-airport-espresso text-airport-canvas px-4 py-2 rounded-xl uppercase shadow-sm">Submit Complaint</button>
+                </div>
+                <div class="bg-airport-card border border-airport-sand/30 rounded-2xl p-4 text-xs font-bold space-y-2">
+                    <span class="text-[10px] text-airport-sand uppercase block">Active Ticket History Logs</span>
+                    <div class="p-2.5 bg-airport-canvas/20 rounded-xl flex justify-between"><span>Ticket #001</span><span class="text-amber-800 font-mono">Pending</span></div>
+                    <div class="p-2.5 bg-airport-canvas/20 rounded-xl flex justify-between"><span>Ticket #002</span><span class="text-emerald-800 font-mono">Resolved</span></div>
+                    
+                    <div class="border-t border-dashed border-airport-sand/40 pt-3 mt-1 space-y-2">
+                        <span class="text-[10px] text-airport-sand uppercase block">⭐ Rate Airport Experience</span>
+                        <div class="flex gap-1 text-airport-sand cursor-pointer text-sm"><span onclick="triggerToast('Rating captured')">⭐</span><span onclick="triggerToast('Rating captured')">⭐</span><span onclick="triggerToast('Airport performance rated 5-stars')">⭐</span><span>⭐</span><span>⭐</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-profile" class="max-w-xs mx-auto bg-airport-card border border-airport-sand/30 rounded-3xl p-6 text-center space-y-4 hidden">
+                <div class="w-16 h-16 bg-airport-terracotta text-airport-espresso text-xl font-black rounded-full flex items-center justify-center mx-auto border border-airport-sand">MS</div>
+                <div class="text-xs font-bold text-left divide-y space-y-2">
+                    <div class="pt-2"><span class="text-[9px] text-airport-sand block uppercase">Profile Holder Reference</span>{{ passenger.name }}</div>
+                    <div class="pt-2"><span class="text-[9px] text-airport-sand block uppercase">Secure Email String</span>mrunal@aerohub.in</div>
+                    <div class="pt-2"><span class="text-[9px] text-airport-sand block uppercase">Contact Phone</span>+91 98765 43210</div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="toast-notify" class="fixed bottom-5 right-5 bg-airport-espresso text-airport-canvas border border-airport-sand/40 text-xs font-bold px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-0 transform translate-y-10 pointer-events-none z-50 uppercase tracking-wide"></div>
+
+    <script>
+        function navigateTab(tabId) {
+            const tabs = ['dashboard', 'bookflight', 'flights', 'tracking', 'boarding', 'baggage', 'navigation', 'notifications', 'ai', 'complaints', 'profile'];
+            tabs.forEach(t => {
+                const pane = document.getElementById(`pane-${t}`);
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (pane && navBtn) {
+                    if (t === tabId) {
+                        pane.classList.remove('hidden');
+                        pane.classList.add('block');
+                        navBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-airport-espresso text-airport-canvas transition-all text-left shadow-sm";
+                    } else {
+                        pane.classList.remove('block');
+                        pane.classList.add('hidden');
+                        navBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-airport-canvas/50 text-airport-espresso/70 text-left transition-all";
+                    }
+                }
+            });
+            document.getElementById('breadcrumb-current').innerText = tabId.charAt(0).toUpperCase() + tabId.slice(1);
+        }
+
+        function triggerToast(text) {
+            const el = document.getElementById('toast-notify');
+            el.innerText = text;
+            el.className = "fixed bottom-5 right-5 bg-airport-espresso text-airport-canvas border border-airport-sand/40 text-xs font-bold px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-100 transform translate-y-0 z-50";
+            setTimeout(() => { el.className = "fixed bottom-5 right-5 bg-airport-espresso text-airport-canvas border border-airport-sand/40 text-xs font-bold px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-0 transform translate-y-10 pointer-events-none z-50"; }, 2000);
+        }
+
+        // Transactional Booking Trigger Engine Handshake
+        async function executeLiveBooking(flightIdCode) {
+            triggerToast("PNR requested via Duffel Engine... Initializing payment handshake.");
+
+            const response = await fetch('/api/book_flight', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ flight_id: flightIdCode })
+            });
+            
+            const result = await response.json();
+            
+            if (result.status === "success") {
+                triggerToast(result.message);
+                setTimeout(() => { window.location.reload(); }, 1500);
+            } else {
+                alert("Transaction failed: " + result.message);
+            }
+        }
+
+        async function executeLiveCancellation(flightIdCode) {
+            if (!confirm(`Are you absolutely sure you want to cancel your booking for Flight ${flightIdCode}?`)) return;
+            
+            triggerToast("Contacting Duffel API endpoints... Releasing seat allocations.");
+
+            const response = await fetch('/api/cancel_booking', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ flight_id: flightIdCode })
+            });
+            
+            const result = await response.json();
+            
+            if (result.status === "success") {
+                triggerToast(result.message);
+                setTimeout(() => { window.location.reload(); }, 1500);
+            } else {
+                alert("Cancellation execution error: " + result.message);
+            }
+        }
+
+        function filterNavFacilities() {
+            const gateVal = document.getElementById('nav-search-gate').value.toLowerCase().trim();
+            const restVal = document.getElementById('nav-search-rest').value.toLowerCase().trim();
+            const facVal = document.getElementById('nav-search-fac').value.toLowerCase().trim();
+            const listItems = document.getElementById('facility-nav-list').getElementsByTagName('div');
+            
+            for (let i = 0; i < listItems.length; i++) {
+                const searchStringData = listItems[i].getAttribute('data-name');
+                if (searchStringData.includes(gateVal) && searchStringData.includes(restVal) && searchStringData.includes(facVal)) {
+                    listItems[i].style.display = "block";
+                } else {
+                    listItems[i].style.display = "none";
+                }
+            }
+        }
+
+        function injectPromptQuery(txt) {
+            document.getElementById('portal-chat-input').value = txt;
+            executeAssistantQuery();
+        }
+
+        async function executeAssistantQuery() {
+            const inputField = document.getElementById('portal-chat-input');
+            const outputStream = document.getElementById('portal-chat-stream');
+            if(!inputField.value.trim()) return;
+
+            const textPayload = inputField.value;
+            outputStream.innerHTML += `<div class="bg-airport-espresso text-airport-canvas p-2.5 rounded-xl max-w-[85%] ml-auto text-right font-medium">${textPayload}</div>`;
+            inputField.value = "";
+
+            const response = await fetch('/api/chat', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: textPayload}) });
+            const data = await response.json();
+
+            outputStream.innerHTML += `<div class="bg-airport-peach text-airport-espresso p-2.5 rounded-xl max-w-[85%] font-bold leading-relaxed text-left">🤖 ${data.reply}</div>`;
+            outputStream.scrollTop = outputStream.scrollHeight;
+        }
+    </script>
+</body>
+</html>
